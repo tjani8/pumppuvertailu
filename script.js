@@ -88,8 +88,15 @@ function isNewPump(pump) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(added || "")) return false;
   const addedTime = Date.parse(added + "T00:00:00Z");
   if (!Number.isFinite(addedTime)) return false;
-  const age = Date.now() - addedTime;
-  return age >= 0 && age < newPumpDays * 86400000;
+  // Compare local calendar dates, not elapsed time since UTC midnight.
+  const now = new Date();
+  const today = Date.UTC(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+  const ageDays = (today - addedTime) / 86400000;
+  return ageDays >= 0 && ageDays < newPumpDays;
 }
 
 function populatePumpOptions(select, pumps) {
